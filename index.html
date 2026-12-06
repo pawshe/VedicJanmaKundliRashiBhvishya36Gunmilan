@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मराठी वैदिक जन्मकुंडली व ३६ गुण मिलन सॉफ्टवेअर</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Message Box -->
+  <div id="toastBox" class="no-print fixed bottom-5 left-5 z-50 hidden bg-amber-950 text-amber-50 px-5 py-3 rounded-xl shadow-2xl border border-amber-400 text-sm font-semibold"></div>
+
+  <!-- Scroll To Top Button -->
+  <button id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="वर जा" aria-label="वर जा">↑</button>
+
+  <!-- Kundli Chart Zoom Modal -->
+  <div id="chartZoomModal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeChartModal()">
+    <div class="bg-amber-50 border-2 border-amber-500 rounded-2xl max-w-xl w-full p-5 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-amber-300 pb-3 mb-4">
+        <h3 id="modalChartTitle" class="text-lg font-extrabold text-red-950">कुंडली नकाशा</h3>
+        <button type="button" onclick="closeChartModal()" class="px-3 py-1 rounded-lg bg-red-900 text-white text-xs font-bold hover:bg-red-800 cursor-pointer">✕ बंद करा (Esc)</button>
+      </div>
+      <div id="modalChartBody" class="bg-white p-4 rounded-xl border border-amber-300 flex justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Top Royal Vedic Header -->
+  <header class="vedic-header text-amber-50 py-5 px-4 sm:px-8 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 relative z-10">
+      <div class="flex items-center gap-3.5 text-center sm:text-left">
+        <div class="w-14 h-14 rounded-full bg-amber-500/20 border-2 border-amber-300 flex items-center justify-center text-3xl font-bold text-amber-200 shrink-0 shadow-inner">
+          ॐ
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-widest text-amber-200 font-semibold">॥ श्री गणेशाय नमः ॥ पारंपरिक वैदिक ज्योतिष व विवाह जुळवणी प्रणाली</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow">मराठी वैदिक जन्मकुंडली सॉफ्टवेअर</h1>
+          <p class="text-xs sm:text-sm text-amber-100/90">संपूर्ण पंचांग, लग्न-नवमांश-भाव चलित कुंडली, ग्रहस्पष्ट, विंशोत्तरी दशा, दोष विश्लेषण, राशिभविष्य व ३६ गुण मिलन</p>
+        </div>
+      </div>
+
+      <!-- Viewing & Action Controls -->
+      <div class="no-print flex flex-wrap items-center justify-center gap-2">
+        <!-- Theme Selector -->
+        <div class="inline-flex rounded-xl bg-black/25 p-1 border border-amber-300/40" title="वाचन रंगसंगती बदला">
+          <button type="button" id="theme-sepia" onclick="setReadingTheme('sepia')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-200 text-amber-950 cursor-pointer">📜 पारंपरिक</button>
+          <button type="button" id="theme-light" onclick="setReadingTheme('light')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100 hover:text-white cursor-pointer">☀️ पांढरा</button>
+          <button type="button" id="theme-dark" onclick="setReadingTheme('dark')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100 hover:text-white cursor-pointer">🌙 रात्रीचा</button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="inline-flex rounded-xl bg-black/25 p-1 border border-amber-300/40" title="अक्षर आकार बदला">
+          <button type="button" onclick="adjustFontSize(-1)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100 hover:bg-amber-500/30 cursor-pointer">A-</button>
+          <button type="button" onclick="adjustFontSize(0)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100 hover:bg-amber-500/30 cursor-pointer">A</button>
+          <button type="button" onclick="adjustFontSize(1)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-amber-100 hover:bg-amber-500/30 cursor-pointer">A+</button>
+        </div>
+
+        <button type="button" onclick="resetForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-white text-amber-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+          🔄 नवीन कुंडली
+        </button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 transition cursor-pointer">
+          <span>🖨️</span> प्रिंट / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- 1. User Input Form (जन्म तपशील फॉर्म) -->
+    <section class="vedic-card p-5 sm:p-6 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 section-heading">
+        <h2 class="text-lg sm:text-xl flex items-center gap-2">
+          <span>📜</span> १. जन्म तपशील भरा (Birth Details Form)
+        </h2>
+        <span class="text-xs font-medium text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">अचूक लाहिरी अयनांश (Lahiri Ayanamsa) आधारित गणना</span>
+      </div>
+
+      <form id="kundaliForm" onsubmit="handleFormSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="fullName">पूर्ण नाव (Full Name)</label>
+          <input type="text" id="fullName" required value="आरव कुलकर्णी" placeholder="उदा. आरव कुलकर्णी"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="gender">लिंग (Gender)</label>
+          <select id="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium">
+            <option value="पुरुष">पुरुष (Male)</option>
+            <option value="स्त्री">स्त्री (Female)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="dob">जन्म तारीख (Date of Birth)</label>
+          <input type="date" id="dob" required value="1998-05-15"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1">जन्म वेळ (तास : मिनिटे : AM/PM)</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="birthHour" aria-label="तास" class="px-2 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"></select>
+            <select id="birthMinute" aria-label="मिनिटे" class="px-2 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"></select>
+            <select id="birthAmPm" aria-label="AM/PM" class="px-2 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium">
+              <option value="AM" selected>AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="citySelect">जन्म ठिकाण (शहर निवडा)</label>
+          <select id="citySelect" onchange="onCityChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium">
+            <option value="Pune" selected>पुणे (Pune)</option>
+            <option value="Mumbai">मुंबई (Mumbai)</option>
+            <option value="Satara">सातारा (Satara)</option>
+            <option value="Kolhapur">कोल्हापूर (Kolhapur)</option>
+            <option value="Nashik">नाशिक (Nashik)</option>
+            <option value="Nagpur">नागपूर (Nagpur)</option>
+            <option value="Sangli">सांगली (Sangli)</option>
+            <option value="Solapur">सोलापूर (Solapur)</option>
+            <option value="Aurangabad">छत्रपती संभाजीनगर (Aurangabad)</option>
+            <option value="Custom">इतर ठिकाण (Manual Lat/Long)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="placeName">गावाचे / शहराचे नाव</label>
+          <input type="text" id="placeName" required value="पुणे, महाराष्ट्र, भारत"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="latitude">अक्षांश (Latitude °N)</label>
+          <input type="number" step="0.0001" id="latitude" required value="18.5204"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-amber-950 mb-1" for="longitude">रेखांश (Longitude °E)</label>
+          <input type="number" step="0.0001" id="longitude" required value="73.8567"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium" />
+        </div>
+
+        <!-- Quick Feature Buttons & Generate -->
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-amber-200/80">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="switchTab('tab1', true)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">📅 संपूर्ण पंचांग</button>
+            <button type="button" onclick="switchTab('tab2', true)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">🔯 लग्न-नवमांश-भाव चलित</button>
+            <button type="button" onclick="switchTab('tab3', true)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">🪐 ग्रहस्पष्ट</button>
+            <button type="button" onclick="switchTab('tab4', true)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">⏳ विंशोत्तरी दशा</button>
+            <button type="button" onclick="switchTab('tab6', true)" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">🛡️ दोष विश्लेषण व उपाय</button>
+            <button type="button" onclick="switchTab('tab8', true)" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 text-xs font-bold border border-rose-300 cursor-pointer">💑 ३६ गुण मिलन</button>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-700 to-red-900 hover:from-amber-600 hover:to-red-800 text-white font-extrabold text-base shadow-lg transition transform active:scale-95 cursor-pointer">
+            ✨ जन्मकुंडली तयार करा (Generate Kundali)
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Summary Banner -->
+    <section id="summaryBanner" class="vedic-card p-4 sm:p-5 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">वैदिक जन्मपत्रिका अहवाल</span>
+          <h2 id="bannerName" class="text-xl sm:text-2xl font-extrabold text-amber-950">आरव कुलकर्णी (पुरुष)</h2>
+          <p id="bannerSub" class="text-sm text-slate-700 font-medium">जन्म तारीख: १५ मे १९९८ • वेळ: ०८:३० AM • ठिकाण: पुणे, महाराष्ट्र, भारत</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="summary-badge bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-sm">
+            <div class="text-[11px] text-amber-800 font-semibold">लग्न राशी</div>
+            <div id="badgeLagna" class="text-sm font-extrabold text-red-900">—</div>
+          </div>
+          <div class="summary-badge bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-sm">
+            <div class="text-[11px] text-amber-800 font-semibold">चंद्र राशी</div>
+            <div id="badgeRashi" class="text-sm font-extrabold text-red-900">—</div>
+          </div>
+          <div class="summary-badge bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-sm">
+            <div class="text-[11px] text-amber-800 font-semibold">जन्म नक्षत्र</div>
+            <div id="badgeNakshatra" class="text-sm font-extrabold text-red-900">—</div>
+          </div>
+          <div class="summary-badge bg-white border border-amber-300 rounded-xl px-3.5 py-2 shadow-sm">
+            <div class="text-[11px] text-amber-800 font-semibold">चालू महादशा</div>
+            <div id="badgeDasha" class="text-sm font-extrabold text-red-900">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav id="mainTabNav" class="no-print vedic-card glass-nav p-2 flex overflow-x-auto gap-1.5 sticky top-2 z-30" aria-label="कुंडली विभाग">
+      <button type="button" onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        १. मूलभूत व पंचांग
+      </button>
+      <button type="button" onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        २. कुंडली चार्ट्स व वर्ग
+      </button>
+      <button type="button" onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        ३. ग्रह स्थिती व बल
+      </button>
+      <button type="button" onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        ४. विंशोत्तरी व योगिनी दशा
+      </button>
+      <button type="button" onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        ५. सविस्तर फलादेश व योग
+      </button>
+      <button type="button" onclick="switchTab('tab6')" id="btn-tab6" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        ६. दोष व रत्न-रुद्राक्ष
+      </button>
+      <button type="button" onclick="switchTab('tab7')" id="btn-tab7" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-semibold cursor-pointer">
+        ७. राशिभविष्य (दैनिक-वार्षिक)
+      </button>
+      <button type="button" onclick="switchTab('tab8')" id="btn-tab8" class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-bold cursor-pointer bg-rose-100/80 text-rose-950 border border-rose-300">
+        💑 ८. ३६ गुण मिलन (विवाह)
+      </button>
+    </nav>
+
+    <!-- TAB 1: मूलभूत व पंचांग -->
+    <section id="tab1" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="vedic-card p-5">
+          <h3 class="text-lg section-heading mb-3">१.१ जन्म व खगोलशास्त्रीय तपशील</h3>
+          <div class="overflow-x-auto">
+            <table class="vedic-table" id="birthDetailsTable"></table>
+          </div>
+        </div>
+
+        <div class="vedic-card p-5">
+          <h3 class="text-lg section-heading mb-3">१.२ जन्मकालीन सविस्तर पंचांग व मुहूर्त</h3>
+          <div class="overflow-x-auto">
+            <table class="vedic-table" id="panchangTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">१.३ संपूर्ण अवकहडा चक्र (Avakhada Chakra)</h3>
+        <div class="overflow-x-auto mb-4">
+          <table class="vedic-table" id="avakhadaTable"></table>
+        </div>
+        <div id="avakhadaExplanation" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: कुंडली चार्ट्स व वर्ग -->
+    <section id="tab2" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 section-heading">
+          <h3 class="text-lg">२.१ प्रमुख कुंडली नकाशे (लग्न, चंद्र, नवमांश व भाव चलित)</h3>
+          <div class="no-print inline-flex rounded-xl bg-amber-100 p-1 border border-amber-300 self-start">
+            <button type="button" id="styleNorthBtn" onclick="setChartStyle('north')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-800 text-white shadow transition cursor-pointer">
+              उत्तर भारतीय (Diamond)
+            </button>
+            <button type="button" id="styleSouthBtn" onclick="setChartStyle('south')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-amber-950 transition cursor-pointer">
+              दक्षिण भारतीय (Square)
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5">
+          <strong>संक्षेप सूची:</strong> <b>लग्न</b> = Ascendant, <b>सू</b> = सूर्य, <b>चं</b> = चंद्र, <b>मं</b> = मंगळ, <b>बु</b> = बुध, <b>गु</b> = गुरू, <b>शु</b> = शुक्र, <b>श</b> = शनि, <b>रा</b> = राहू, <b>के</b> = केतू | <b>(व)</b> = वक्री ग्रह | <em>(कोणत्याही कुंडलीवर क्लिक करून मोठी पहा)</em>
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="chart-box-interactive p-4" onclick="openChartModal('लग्न कुंडली (D1 - Lagna Chart)', 'svgLagnaContainer')">
+            <div class="flex justify-between items-center mb-1">
+              <span class="w-12"></span>
+              <div class="text-center font-extrabold text-amber-950 text-base">लग्न कुंडली (D1 - Lagna Chart)</div>
+              <span class="no-print text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">🔍 झूम</span>
+            </div>
+            <div id="lagnaChartSubtitle" class="text-center text-xs text-amber-700 font-semibold mb-3"></div>
+            <div id="svgLagnaContainer"></div>
+          </div>
+
+          <div class="chart-box-interactive p-4" onclick="openChartModal('नवमांश कुंडली (D9 - Navamsa Chart)', 'svgNavamsaContainer')">
+            <div class="flex justify-between items-center mb-1">
+              <span class="w-12"></span>
+              <div class="text-center font-extrabold text-amber-950 text-base">नवमांश कुंडली (D9 - Navamsa Chart)</div>
+              <span class="no-print text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">🔍 झूम</span>
+            </div>
+            <div id="navamsaChartSubtitle" class="text-center text-xs text-amber-700 font-semibold mb-3"></div>
+            <div id="svgNavamsaContainer"></div>
+          </div>
+
+          <div class="chart-box-interactive p-4" onclick="openChartModal('चंद्र कुंडली (Chandra Kundli)', 'svgChandraContainer')">
+            <div class="flex justify-between items-center mb-1">
+              <span class="w-12"></span>
+              <div class="text-center font-extrabold text-amber-950 text-base">चंद्र कुंडली (Chandra Kundli)</div>
+              <span class="no-print text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">🔍 झूम</span>
+            </div>
+            <div id="chandraChartSubtitle" class="text-center text-xs text-amber-700 font-semibold mb-3"></div>
+            <div id="svgChandraContainer"></div>
+          </div>
+
+          <div class="chart-box-interactive p-4" onclick="openChartModal('भाव चलित कुंडली (Bhav Chalit Chart)', 'svgChalitContainer')">
+            <div class="flex justify-between items-center mb-1">
+              <span class="w-12"></span>
+              <div class="text-center font-extrabold text-amber-950 text-base">भाव चलित कुंडली (Bhav Chalit Chart)</div>
+              <span class="no-print text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">🔍 झूम</span>
+            </div>
+            <div id="chalitChartSubtitle" class="text-center text-xs text-amber-700 font-semibold mb-3"></div>
+            <div id="svgChalitContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">२.२ षोडशवर्ग / प्रमुख वर्ग कुंडली तक्ता (होरा D-2, द्रेष्काण D-3, नवमांश D-9, दशमांश D-10)</h3>
+        <div class="overflow-x-auto">
+          <table class="vedic-table" id="divisionalTable"></table>
+        </div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">२.३ द्वादश भाव व कारकत्व परिचय (१ ते १२ स्थानांचे महत्त्व)</h3>
+        <div class="overflow-x-auto">
+          <table class="vedic-table" id="bhavaKarakaTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ग्रह स्थिती व बल -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">३.१ संपूर्ण ग्रहस्पष्ट, अवस्था व मैत्री स्थिती सारणी</h3>
+        <div class="overflow-x-auto">
+          <table class="vedic-table" id="planetsTable"></table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="vedic-card p-5">
+          <h3 class="text-lg section-heading mb-3">३.२ षड्बल सामर्थ्य (Shadbala Strength)</h3>
+          <div id="shadbalaBars" class="space-y-2.5 mb-4"></div>
+          <div class="overflow-x-auto">
+            <table class="vedic-table" id="shadbalaTable"></table>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="vedic-card p-5">
+            <h3 class="text-lg section-heading mb-3">३.३ भावबल सामर्थ्य (१ ते १२ स्थानांचे बळ)</h3>
+            <div class="overflow-x-auto">
+              <table class="vedic-table" id="bhavabalaTable"></table>
+            </div>
+          </div>
+
+          <div class="vedic-card p-5">
+            <h3 class="text-lg section-heading mb-3">३.४ के.पी. पद्धती कारक ग्रह व उपस्वामी (KP System)</h3>
+            <div class="overflow-x-auto">
+              <table class="vedic-table" id="kpRulingTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: विंशोत्तरी व योगिनी दशा -->
+    <section id="tab4" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5 bg-gradient-to-r from-amber-100/80 via-orange-50 to-amber-100/80" id="activeDashaSummaryBox"></div>
+
+      <div class="vedic-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 section-heading">
+          <h3 class="text-lg">४.१ विंशोत्तरी महादशा व अंतर्दशा (Vimshottari Dasha - १२० वर्षे)</h3>
+          <div class="no-print flex items-center gap-2">
+            <button type="button" onclick="toggleAllAntardasha(true)" class="px-2.5 py-1 rounded-lg bg-amber-800 text-white text-xs font-bold cursor-pointer">सर्व अंतर्दशा उघडा</button>
+            <button type="button" onclick="toggleAllAntardasha(false)" class="px-2.5 py-1 rounded-lg bg-amber-200 text-amber-950 text-xs font-bold cursor-pointer">बंद करा</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="vedic-table" id="dashaTable"></table>
+        </div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">४.२ योगिनी दशा वेळापत्रक (Yogini Dasha - ३६ वर्षे चक्र)</h3>
+        <div class="overflow-x-auto">
+          <table class="vedic-table" id="yoginiDashaTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: सविस्तर फलादेश व योग -->
+    <section id="tab5" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3" id="lagnaPredTitle">५.१ सविस्तर जीवन फलादेश (७ प्रमुख पैलू)</h3>
+        <div id="lagnaPredContent" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed"></div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">५.२ कुंडलीतील प्रमुख शुभ योग व राजयोग विश्लेषण</h3>
+        <div id="yogasContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed"></div>
+      </div>
+
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-3">५.३ नवग्रह भाव फलादेश (Planetary Placement Predictions)</h3>
+        <div id="planetPredContent" class="space-y-3.5 text-sm leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: दोष व रत्न-रुद्राक्ष -->
+    <section id="tab6" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5">
+        <h3 class="text-lg section-heading mb-4">६.१ सविस्तर दोष विश्लेषण व परिहार (मंगळ, कालसर्प व शनि साडेसाती)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="doshaCardsContainer"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="vedic-card p-5">
+          <h3 class="text-lg section-heading mb-3">६.२ रत्न व उपरत्न शिफारसी (धारण विधीसह)</h3>
+          <div class="overflow-x-auto">
+            <table class="vedic-table" id="gemstoneTable"></table>
+          </div>
+        </div>
+
+        <div class="vedic-card p-5">
+          <h3 class="text-lg section-heading mb-3">६.३ रुद्राक्ष, इष्टदेवता उपासना व दान-पुण्य मार्गदर्शन</h3>
+          <div id="rudrakshaBox" class="space-y-3 text-sm leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: दैनिक, साप्ताहिक, मासिक व वार्षिक राशिभविष्य -->
+    <section id="tab7" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 section-heading">
+          <div>
+            <h3 class="text-lg sm:text-xl flex items-center gap-2">
+              <span>🔮</span> ७. संपूर्ण मराठी राशिभविष्य (दैनिक • साप्ताहिक • मासिक • वार्षिक)
+            </h3>
+            <p class="text-xs font-normal text-amber-800 mt-0.5">जन्मकुंडलीनुसार तुमची राशी आपोआप निवडली गेली आहे; तुम्ही खालीलपैकी कोणतीही रास निवडू शकता.</p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex rounded-xl bg-amber-100 p-1 border border-amber-300">
+              <button type="button" id="rashiBasisMoon" onclick="setRashiBasis('moon')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-800 text-white shadow cursor-pointer">
+                चंद्र राशीनुसार
+              </button>
+              <button type="button" id="rashiBasisLagna" onclick="setRashiBasis('lagna')" class="px-3 py-1 rounded-lg text-xs font-bold text-amber-950 cursor-pointer">
+                लग्न राशीनुसार
+              </button>
+            </div>
+
+            <select id="rashiSelector" onchange="onManualRashiSelect()" aria-label="राशी निवडा" class="px-3.5 py-2 rounded-xl border-2 border-amber-400 bg-white font-bold text-sm text-red-950 focus:outline-none focus:ring-2 focus:ring-amber-600">
+              <option value="1">१. मेष (Aries)</option>
+              <option value="2">२. वृषभ (Taurus)</option>
+              <option value="3">३. मिथुन (Gemini)</option>
+              <option value="4">४. कर्क (Cancer)</option>
+              <option value="5">५. सिंह (Leo)</option>
+              <option value="6">६. कन्या (Virgo)</option>
+              <option value="7">७. तूळ (Libra)</option>
+              <option value="8">८. वृश्चिक (Scorpio)</option>
+              <option value="9">९. धनु (Sagittarius)</option>
+              <option value="10">१०. मकर (Capricorn)</option>
+              <option value="11">११. कुंभ (Aquarius)</option>
+              <option value="12">१२. मीन (Pisces)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rashiPillsBar" class="no-print grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 mb-5"></div>
+
+        <div class="no-print flex flex-wrap gap-2 border-b border-amber-200 pb-3 mb-5">
+          <button type="button" id="sub-daily" onclick="switchHoroscopePeriod('daily')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-900 text-white shadow cursor-pointer">
+            ☀️ दैनिक राशिभविष्य (आजचे)
+          </button>
+          <button type="button" id="sub-weekly" onclick="switchHoroscopePeriod('weekly')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer">
+            📅 साप्ताहिक राशिभविष्य
+          </button>
+          <button type="button" id="sub-monthly" onclick="switchHoroscopePeriod('monthly')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer">
+            🌙 मासिक राशिभविष्य
+          </button>
+          <button type="button" id="sub-yearly" onclick="switchHoroscopePeriod('yearly')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 cursor-pointer">
+            ✨ वार्षिक राशिभविष्य (२०२६-२७)
+          </button>
+        </div>
+
+        <div id="horoscopeDisplayContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: ३६ गुण मिलन (अष्टकूट विवाह जुळवणी) -->
+    <section id="tab8" class="tab-panel hidden space-y-6">
+      <div class="vedic-card p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 section-heading">
+          <div>
+            <h3 class="text-lg sm:text-xl flex items-center gap-2">
+              <span>💑</span> ८. वैदिक ३६ गुण मिलन (अष्टकूट विवाह कुंडली जुळणी)
+            </h3>
+            <p class="text-xs font-normal text-amber-800 mt-0.5">वर आणि वधू यांच्या अचूक जन्म नक्षत्र व चंद्र राशीनुसार अष्टकूट ३६ गुण मिलन व मंगळ दोष तुलना</p>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button type="button" onclick="copyMainToMatch('boy')" class="px-3 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-950 text-xs font-bold border border-blue-300 cursor-pointer">
+              📥 मुख्य कुंडली 'वर' म्हणून भरा
+            </button>
+            <button type="button" onclick="copyMainToMatch('girl')" class="px-3 py-1.5 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-950 text-xs font-bold border border-pink-300 cursor-pointer">
+              📥 मुख्य कुंडली 'वधू' म्हणून भरा
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleGunMilanSubmit(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <!-- वर तपशील (Boy Details) -->
+          <div class="p-4 rounded-2xl bg-blue-50/70 border-2 border-blue-200 space-y-3">
+            <div class="font-extrabold text-blue-950 text-base border-b border-blue-200 pb-2 flex items-center gap-2">
+              <span>🤵</span> वराचा जन्म तपशील (Groom Details)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="boyName">वराचे पूर्ण नाव</label>
+                <input type="text" id="boyName" required value="आरव कुलकर्णी" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="boyDob">जन्म तारीख</label>
+                <input type="date" id="boyDob" required value="1998-05-15" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">जन्म वेळ</label>
+                <div class="grid grid-cols-3 gap-1">
+                  <select id="boyHour" class="px-1.5 py-2 rounded-xl border border-blue-300 bg-white text-xs font-medium"></select>
+                  <select id="boyMinute" class="px-1.5 py-2 rounded-xl border border-blue-300 bg-white text-xs font-medium"></select>
+                  <select id="boyAmPm" class="px-1.5 py-2 rounded-xl border border-blue-300 bg-white text-xs font-medium">
+                    <option value="AM" selected>AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="boyCity">जन्म शहर</label>
+                <select id="boyCity" onchange="onMatchCityChange('boy')" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-sm font-medium">
+                  <option value="Pune" selected>पुणे (Pune)</option>
+                  <option value="Mumbai">मुंबई (Mumbai)</option>
+                  <option value="Satara">सातारा (Satara)</option>
+                  <option value="Kolhapur">कोल्हापूर (Kolhapur)</option>
+                  <option value="Nashik">नाशिक (Nashik)</option>
+                  <option value="Nagpur">नागपूर (Nagpur)</option>
+                  <option value="Sangli">सांगली (Sangli)</option>
+                  <option value="Solapur">सोलापूर (Solapur)</option>
+                  <option value="Aurangabad">छत्रपती संभाजीनगर</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-800 mb-1" for="boyLat">अक्षांश</label>
+                  <input type="number" step="0.0001" id="boyLat" required value="18.5204" class="w-full px-2.5 py-2 rounded-xl border border-blue-300 bg-white text-xs font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-800 mb-1" for="boyLon">रेखांश</label>
+                  <input type="number" step="0.0001" id="boyLon" required value="73.8567" class="w-full px-2.5 py-2 rounded-xl border border-blue-300 bg-white text-xs font-medium" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- वधू तपशील (Bride Details) -->
+          <div class="p-4 rounded-2xl bg-rose-50/70 border-2 border-rose-200 space-y-3">
+            <div class="font-extrabold text-rose-950 text-base border-b border-rose-200 pb-2 flex items-center gap-2">
+              <span>👰</span> वधूचा जन्म तपशील (Bride Details)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="girlName">वधूचे पूर्ण नाव</label>
+                <input type="text" id="girlName" required value="अनन्या देशमुख" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="girlDob">जन्म तारीख</label>
+                <input type="date" id="girlDob" required value="2000-09-22" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">जन्म वेळ</label>
+                <div class="grid grid-cols-3 gap-1">
+                  <select id="girlHour" class="px-1.5 py-2 rounded-xl border border-rose-300 bg-white text-xs font-medium"></select>
+                  <select id="girlMinute" class="px-1.5 py-2 rounded-xl border border-rose-300 bg-white text-xs font-medium"></select>
+                  <select id="girlAmPm" class="px-1.5 py-2 rounded-xl border border-rose-300 bg-white text-xs font-medium">
+                    <option value="AM">AM</option>
+                    <option value="PM" selected>PM</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1" for="girlCity">जन्म शहर</label>
+                <select id="girlCity" onchange="onMatchCityChange('girl')" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-sm font-medium">
+                  <option value="Pune">पुणे (Pune)</option>
+                  <option value="Mumbai" selected>मुंबई (Mumbai)</option>
+                  <option value="Satara">सातारा (Satara)</option>
+                  <option value="Kolhapur">कोल्हापूर (Kolhapur)</option>
+                  <option value="Nashik">नाशिक (Nashik)</option>
+                  <option value="Nagpur">नागपूर (Nagpur)</option>
+                  <option value="Sangli">सांगली (Sangli)</option>
+                  <option value="Solapur">सोलापूर (Solapur)</option>
+                  <option value="Aurangabad">छत्रपती संभाजीनगर</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-800 mb-1" for="girlLat">अक्षांश</label>
+                  <input type="number" step="0.0001" id="girlLat" required value="19.0760" class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-800 mb-1" for="girlLon">रेखांश</label>
+                  <input type="number" step="0.0001" id="girlLon" required value="72.8777" class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs font-medium" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 flex justify-center">
+            <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-to-r from-rose-700 via-red-800 to-amber-700 hover:from-rose-600 hover:to-amber-600 text-white font-extrabold text-base shadow-lg transition transform active:scale-95 cursor-pointer">
+              💑 ३६ गुण मिलन तपासा (Calculate Gun Milan)
+            </button>
+          </div>
+        </form>
+
+        <!-- Gun Milan Results Container -->
+        <div id="gunMilanResultContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-amber-950 text-amber-200/80 text-xs py-4 px-4 text-center mt-8 border-t-2 border-amber-500">
+    <p>॥ शुभं भवतु ॥ मराठी वैदिक जन्मकुंडली व ३६ गुण मिलन सॉफ्टवेअर • खगोलशास्त्रीय लाहिरी अयनांश गणना</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
